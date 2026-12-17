@@ -32,17 +32,21 @@ A frozen core is **intact** when (i) it exists verbatim in a vault block whose s
 
 Recall is measured with a fixed set of questions per sample, fixed before the runs, whose answers must be reconstructed by a receiver starting from zero context. Recall is reported as correct answers / all questions, per condition, across all runs — as averages with run counts, never as a single run's point value.
 
-## 7. Ground truth for judgement tasks
+## 7. Reconciliation loop — how a failed check is handled, and its cap
+
+When a CAL-H handover is checked on arrival and defects are found, the defects are returned to the sender as a list and the handover is repaired in place; in a batch package the return is per item, and the whole package is never re-sent. The loop is capped by rule: if a handover has not converged after **two round trips**, the CAL-H layer is abandoned for that handover and a natural-language summary is carried alongside instead — the handover itself is not stopped. This paragraph states an operating rule of the transport layer, not a measurement result: in the large-band runs behind the published CAL-H figures, the loop never had to fire, because the checked runs passed on first check.
+
+## 8. Ground truth for judgement tasks
 
 For the self-management comparisons, the ground truth (the list of decisive evidence items and correct judgements) was fixed **before** the experiment, and both conditions were scored against it. Missed-evidence counts are reported per condition. A result from a single task and a single trial is reported as such.
 
-## 8. Reporting discipline
+## 9. Reporting discipline
 
 - Every published figure carries its band, accounting method, receiver model family, and sample conditions (number of documents, runs per document, whether samples are real internal documents or composed from public information).
 - Figures from older versions are never presented as figures of the current frozen version; if an older version's figure is cited, its version is named.
 - Where a measurement did not happen (a band, a direction, a model family), the documents say "unmeasured" rather than extrapolating.
 - Known confounds and sensitivities are published with the figures they affect.
 
-## 9. What is not published
+## 10. What is not published
 
 The checker programs used to score integrity and recall are products (DELNIVA), not part of this publication. Raw internal experiment logs and internal failure data are not published; the frozen documents and this methods note are the public record of what was measured and how.
