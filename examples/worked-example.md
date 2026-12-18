@@ -231,3 +231,95 @@ full conditions, are in `methods/measurements-2026-12-16.md`.
 
 The receiver's reply (§5) is not counted on either side: both formats produce a reply,
 and only the CAL-H side constrains its shape.
+
+## 7. Measured at larger scales
+
+The example above is one small handover, and under full accounting the format is
+behind at that size (§6). The measurements below are the same transport at larger
+scales and over repeated handovers, where the state — not the change — is what the
+natural-language side pays for in full, every time. All four are our own in-house
+measurements, run on harnesses that implement the method rather than on the
+shipped products, one run each (n=1), with a fresh-context receiver from a single
+model family (Yukimi, gpt-6-luna) for every cycle, session, or handover, and
+tokens counted with tiktoken cl100k_base. Each rate depends on the scenario's
+geometry — the size of the state and the density of change — and none of them is
+a universal constant. These are measurements under stated conditions, not a
+guarantee for other workloads.
+
+**A large document, sustained over 12 handovers.** On one constructed project
+state (a fictional festival project; 90 frozen facts growing to 93; the prose
+state 7,268–7,425 tokens; receiver input about 7,800–8,000 tokens per handover),
+carried through 12 handovers under a protocol and pass conditions frozen in
+advance, the CAL-H full configuration — a resident compact profile, a
+current-values block, per-handover deltas the receiver applies, and a checker
+gate before every send — totalled 15,504 tokens under residency accounting
+against 95,139 for a natural-language arm that resent the full prose state every
+time (−83.7%). Under a frozen accounting that re-charges the resident material
+in full at every handover, the same series still cost less: 51,241 against
+95,139 (−46.1%). In the final four handovers the per-handover marginal cost
+averaged 986.25 against 7,919.25 (−87.5%), and the CAL arm was already cheaper
+on the first handover under both accountings. Recall was 144/144 in both arms.
+
+**A long-running solo agent, over 48 cycles.** In our own long-running
+solo-agent test (one agent resuming its own state over 48 cycles on a single
+fictional software project, the state growing from 23 to 104 frozen facts), a
+CAL-H full stack — self-management protocol, a profile kept resident at the
+agent and updated by deltas, periodic distillation, and a checker gate before
+every commit — carried its state for 96.7% fewer marginal tokens than a
+natural-language full-notes workflow in the final third of the series (87.9% in
+the first third; the rate rises as the state grows, because the natural-language
+cost grows with the state while the CAL cost tracks only what changed). With no
+residency allowed at all — the full state re-charged every cycle under frozen
+accounting — the final-third saving was still 66.5%. Recall was 240/240 and the
+pre-commit gate passed 48/48. Under full accounting the same stack loses while
+the state is small (about 3× the natural-language cost in the first cycle) and
+crosses over cumulatively at cycle 29 (−22.1% over the series); the gate
+overhead in this measurement was charged conservatively as the tokens of every
+artefact fed to the gate, while a checker program running locally consumes no
+LLM tokens.
+
+**Autonomous coding, over 12 sessions.** On real autonomous coding work — a
+small Python CLI project carried through 12 sequential sessions by a fresh
+coding agent receiving only the codebase and the handover material — the CAL
+arm, which implements BALNIVA's memory method (a profile installed once at the
+receiver, a current-values-only state file, and per-session deltas instead of a
+full resend), used 81.8% fewer cumulative full-accounting tokens than the
+natural-language arm (8,167 vs 44,919); across the final four sessions the
+marginal saving was 94.1%. Charged the full state every session instead (frozen
+accounting), the saving was still 55.0%. Task success was identical (12/12
+sessions in both arms; the hidden acceptance suite passed in full, 34/34, on
+both final codebases), and recall was equal under this run's pre-declared
+scoring (59/60 each; a mechanical string-matching scorer read 54 vs 57). One
+history belongs with this result: an earlier run on different material ended
+NOT CONFIRMED, when its frozen string-matching recall scorer failed the CAL arm
+53 vs 55 on paraphrase artefacts; the run above changed only the scoring —
+acceptable surface forms frozen in advance, a deterministic normaliser, and dual
+blind judging of the remainder — and repaired a disclosed seed asymmetry, on
+fresh material, and confirmed all four pre-declared conditions. At the first
+session the CAL arm costs more (the profile is installed once; break-even was
+session 2). What was measured is the handover material, not the agents' own
+token consumption, which this harness could not observe.
+
+**All three loops together, over 12 sessions.** Measured together, not just
+separately: in a combined-use run frozen in advance (a fresh 12-session coding
+workload, 68 tracked facts, 65 hidden acceptance tests), the full stack — CAL-H
+transport with resident profile and delta handovers, a checker gate on every
+commit, and a procedure that may be revised only from recorded failure data —
+cost 10,747 tokens in full accounting against 27,207 for a prose-notes control
+(−60.5%), and 493 against 12,337 in the final four sessions' marginal accounting
+(−96.0%). Task success was 11/12 in both arms and recall was 60/60 in both arms;
+the single failed task in every arm traces to a defective frozen acceptance
+test, disclosed in the report. Under a hostile frozen accounting that re-charges
+the full state every session, the stack still cost less than the control (21,262
+vs 27,207). One result cuts the other way and is part of the record: the
+identical stack with the procedure frozen cost 7,654 — less than the learning
+stack (10,747, +40.4%). The three procedure revisions cost 3,075 tokens of
+evolution packs and deltas, and the failures they learned from (two early gate
+misses) never recurred in either arm, so within these 12 sessions the learning
+loop did not pay for itself. We therefore claim the combined stack, measured —
+and no synergy increment from this run.
+
+The full records are in `methods/measurements-2026-12-18.md` (the large-band
+run), `methods/measurements-2026-12-16.md` (the long-running solo series),
+`methods/measurements-2026-12-16-coding.md`, and
+`methods/measurements-2026-12-16-combined.md`.
