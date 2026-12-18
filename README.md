@@ -8,7 +8,7 @@ This repository publishes the frozen specification documents. The specification 
 
 | Document | Contents | Status |
 |---|---|---|
-| [spec/CAL-H-v0.2-spec.md](spec/CAL-H-v0.2-spec.md) | **CAL-H v0.2** — the handover format: verbatim cores, a vault (保管庫） model, two tiers (FULL / LITE), batch wrapping, granularity rules, standing profiles, the `name*` exception, and the integrity definition | Frozen 2026-12-15 |
+| [spec/CAL-H-v0.2-spec.md](spec/CAL-H-v0.2-spec.md) | **CAL-H v0.2** — the handover format: verbatim cores, a vault model, two tiers (FULL / LITE), batch wrapping, granularity rules, standing profiles, the `name*` exception, and the integrity definition | Frozen 2026-12-15 |
 | [spec/CAL-self-management-protocol-v6.md](spec/CAL-self-management-protocol-v6.md) | **Self-Management Protocol v6** — the working format for a single long-running autonomous agent: state kept in one STATE file, output discipline on the producing side, excerpt-reading on the consuming side, resume rules, evidence-coverage rules | Frozen 2026-12-15 |
 | [spec/CAL-D2-design.md](spec/CAL-D2-design.md) | **CAL-D2** — a prose-density module that densifies only the prose (CTX) part of CAL-H | Frozen 2026-12-15 as an **optional module** for steady pairs; not part of the standard CAL-H equipment |
 | [methods/measurement-methods.md](methods/measurement-methods.md) | How the published figures were measured: token counting, the two accounting methods, the integrity and recall measures, and reporting discipline | Disclosure document |
