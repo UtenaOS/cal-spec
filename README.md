@@ -17,7 +17,7 @@ This repository publishes the frozen specification documents. The specification 
 | [methods/measurements-2026-12-16-combined.md](methods/measurements-2026-12-16-combined.md) | Measured results update of 2026-12-16: all three learning loops run together in one combined-use measurement (one 12-session coding run, three arms, stated with its full conditions, including the partial verdict — the learning stack did not beat the frozen-procedure stack in this run, and no synergy increment is claimed) | Dated results file |
 | [methods/measurements-2026-12-17-compact-profile.md](methods/measurements-2026-12-17-compact-profile.md) | Measured results update of 2026-12-17: the standing profile written in compact form (restored form, 861 → 642 tokens for the profile itself), with a clause-by-clause equivalence audit against the full profile, stated with its full conditions, including the supersession of the earlier compact form and the reason for it | Dated results file |
 
-The specification documents are in **Japanese** (the originals). This README and the methods document are in English. Frozen versions are never edited in place: any change is issued as a new version under the change procedure recorded in the freeze record, and the public copies note where internal references were removed (see the note at the top of the CAL-H document).
+The specification documents are in **English**. This README and the methods document are in English. Frozen versions are never edited in place: any change is issued as a new version under the change procedure recorded in the freeze record, and the public copies note where internal references were removed (see the note at the top of the CAL-H document).
 
 ## Current status — read this first
 

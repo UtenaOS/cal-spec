@@ -1,198 +1,198 @@
-# CAL 自己管理プロトコル v6（統合版・自己完結）（2026-12-15）
+# CAL Self-Management Protocol v6 (Integrated Edition, Self-Contained) (2026-12-15)
 
-位置づけ：v1〜v5 の規律を統合した現行版。本書だけで完結し、過去版への参照なしに運用できる。矛盾する旧規定は本書が優先する（例：v3 の「PREV 通読可」は抜粋読みに置換済み）。版履歴は付録A。
+Status: the current edition, integrating the disciplines of v1–v5. This document is complete on its own and can be operated without reference to earlier editions. Where an older provision conflicts, this document takes precedence (e.g., v3's "PREV may be read in full" has been replaced by excerpt reading). Version history is in Appendix A.
 
-全体像：(1) 状態は STATE に集約、(2) 出力は生成側で絞る、(3) 保管物は消費側で抜粋して引く、(4) 再開は STATE のみから、(5) 証拠の被覆は機械的に数える、(6) 当たり付けを外したら宣言して広げる。
+Overview: (1) state is consolidated in STATE, (2) output is narrowed on the generating side, (3) stored materials are pulled as excerpts on the consuming side, (4) resumption is from STATE only, (5) evidence coverage is counted mechanically, (6) when pinpointing misses, declare it and widen.
 
 ---
 
-## 第1章 状態管理（STATE）
+## Chapter 1 State Management (STATE)
 
-- 状態は `STATE.cal.md`（CORE＝確定事実 verbatim／OPEN＝未決／NEXT＝次の一手／HANDLES＝保管物の索引）で保持し、区切りごとに**再編**（追記でなく現在の正だけを残す）して以後はそれを正とする。
-- STATE のサイズは実測（tiktoken cl100k_base）で **2,500トークン以内**を目安とし、フェーズ末に実測値を worklog に記録する（概算で済ませない）。必須要素を削って目安に合わせることは禁止。超過時はその旨を1行で申告する。
-- **判断の核化**：判断を下した時点で、根拠の verbatim（参照行・出力の該当部）を CORE に残す（後任が根拠確認で原文書へ戻る往復を消すため）。
-- **派生成果物の正本化**：フェーズ成果物は後任にとっての正本とする。成果物と生 artifact が矛盾した場合のみ生側を確認する（範囲読みで）。
+- State is kept in `STATE.cal.md` (CORE = confirmed facts, verbatim / OPEN = unresolved / NEXT = next move / HANDLES = index of stored materials), and at each break it is **reorganized** (not appended to; only the current truth is retained) and thereafter treated as authoritative.
+- The size of STATE is measured (tiktoken cl100k_base) with a guideline of **within 2,500 tokens**, and the measured value is recorded in the worklog at the end of each phase (do not settle for an estimate). Cutting required elements to fit the guideline is prohibited. If the guideline is exceeded, declare that fact in one line.
+- **Core-distillation of judgements**: at the moment a judgement is made, leave the verbatim basis for it (the referenced lines, the relevant part of the output) in CORE (in order to eliminate the round trips in which a successor returns to the original documents to verify the basis).
+- **Making derived deliverables canonical**: a phase deliverable is the canonical source for its successor. Only when a deliverable and the raw artifact contradict each other is the raw side checked (by range reading).
 
-## 第2章 生成側の規律（洪水を発生させない）
+## Chapter 2 Discipline on the Generating Side (Do Not Cause the Flood)
 
-1. **即時圧縮**：40行を超えるツール出力は `artifacts/` に保存し、文脈には核（判断に要る verbatim 抜粋）＋ハンドル＋要約統計だけを残す。
-2. **件数先行確認**：一覧を出す前に件数だけを先に取る（`grep -c`、`find | wc -l`、`du` の集計行）。40件を超える見込みなら、一覧を文脈に出す経路は選ばない。
-3. **発生源での集計**：列挙は生リストでなく集計形で生成する（拡張子別・ディレクトリ別の件数と合計等）。生リストと集計ファイルは分け、文脈に載るのは集計の方だけにする。
-4. **フィルタは実行時点で**：grep は対象パスを候補周辺に限定し、無関係な巨大ディレクトリ（node_modules・.git・venv 等）を最初から外す。まず狭く打って件数を見てから広げる。再実行ありきの広い grep は禁止。
-5. **逃がし先の事前決定**：40行超と予想されるコマンドは最初からファイルへリダイレクトし、文脈へは要約統計だけを返す形にする。「出してから保存し直す」は禁止。
-6. **列挙の上限打ち切り**：文脈で列挙を見る場合は `head -n 40` で打ち切り、残りは件数だけ記録する。
-7. **生成量自体の抑制**：保管庫は「再生成が重い物」の置き場である。安く再生成できる列挙は保管せず、再生成コマンドを HANDLES に記録するに留める。
-8. **生出力の保存は精密形に限る**（v6 新規）：保存してよい生出力は精密形クエリ（対象・パターンが具体化されたもの）の結果に限る。広形クエリは**件数取得専用**とし、生出力を保存しない。保存ファイルの上限は目安1ファイル10MB（超える見込みなら集計形に切り替える）。——第6ラウンドで「ヒット全量の保存」が絞り込み前に走り 526MB の artifact が生成された事故への対策。
+1. **Immediate compression**: tool output exceeding 40 lines is saved to `artifacts/`, and only the core (the verbatim excerpts needed for judgement) + handles + summary statistics are left in context.
+2. **Count-first check**: before producing a listing, take only the count first (`grep -c`, `find | wc -l`, the aggregate line of `du`). If more than 40 items are expected, do not choose a route that puts the listing into context.
+3. **Aggregation at the source**: enumerations are generated not as raw lists but in aggregated form (counts and totals by extension, by directory, etc.). The raw list and the aggregate file are kept separate, and only the aggregate goes into context.
+4. **Filters at execution time**: grep limits its target paths to the vicinity of the candidates and excludes unrelated huge directories (node_modules, .git, venv, etc.) from the start. Strike narrowly first, look at the count, then widen. A wide grep premised on re-running is prohibited.
+5. **Pre-decided offload destination**: a command expected to exceed 40 lines is redirected to a file from the start, in a form that returns only summary statistics to context. "Output it first and save it afterwards" is prohibited.
+6. **Truncation cap on enumeration**: when viewing an enumeration in context, truncate it with `head -n 40` and record only the count for the remainder.
+7. **Suppressing the generated volume itself**: the store is a place for "things that are expensive to regenerate." Enumerations that can be regenerated cheaply are not stored; only the regeneration command is recorded in HANDLES.
+8. **Raw output may be saved only in precise form** (new in v6): raw output that may be saved is limited to the results of precise-form queries (those whose target and pattern have been made concrete). Wide-form queries are **for count acquisition only**, and their raw output is not saved. The cap on a saved file is a guideline of 10MB per file (if it is expected to exceed that, switch to aggregated form). —— A countermeasure against the incident in Round 6 in which "saving the full hit set" ran before narrowing and generated a 526MB artifact.
 
-## 第3章 消費側の規律（抜粋読み）
+## Chapter 3 Discipline on the Consuming Side (Excerpt Reading)
 
-- **artifacts と過去文書は「読む物」ではなく「引く物」である。** 標準経路は次の順序とし、上の段で足りれば下へ進まない：
-  1. **索引確認**：HANDLES の統計（行数・トークン概算・カテゴリ別件数・先頭サンプル）だけで判断できないか確認する。
-  2. **当たり付け**：開く前に `grep -n` で行番号を特定する。件数だけで足りるなら `grep -c` で終える。
-  3. **サンプリング**：傾向が要る場合は先頭20行＋末尾10行＋中間の無作為20行（サンプル＋集計値で判断する）。
-  4. **範囲読み**：特定した行範囲だけを読む。1回50行以内を目安とする。
-- **読み取り予算**：artifact は1件あたり 1,500トークン、または当該 artifact 全体の10%のうち大きい方を超えたら例外（第5章）として扱う。予算は判断単位で累計判定する（小分けで回避しない）。予算超過が見込まれる時点で、まず集計コマンドで問いを「数値の問い」に変換できないか検討する。
-- **実質通読**：同一文書への範囲読みの累計が当該文書全体の50%を超えたら実質通読であり、例外として扱う。
-- 読み取りは全件 worklog に記録する：`READ <ファイル> <範囲> <概算トークン> [種別] [CLASS:<Cn>]`。種別は STATE／PREV-CORE／RANGE／EXC:<コード>。全文読みは範囲を `ALL` と書く。
+- **Artifacts and past documents are not "things to read" but "things to pull from."** The standard route is the following order; if a higher step suffices, do not proceed lower:
+  1. **Index check**: determine whether a judgement can be made from the HANDLES statistics alone (line count, token estimate, item counts by category, head samples).
+  2. **Pinpointing**: before opening, identify line numbers with `grep -n`. If a count alone suffices, finish with `grep -c`.
+  3. **Sampling**: when a tendency is needed, take the first 20 lines + the last 10 lines + 20 random lines from the middle (judge from the sample + aggregate values).
+  4. **Range reading**: read only the identified line range. A guideline of within 50 lines per read.
+- **Reading budget**: if reading of an artifact exceeds 1,500 tokens per artifact, or 10% of that artifact as a whole, whichever is larger, treat it as an exception (Chapter 5). The budget is judged cumulatively per judgement unit (do not evade it by splitting into small pieces). At the point where a budget overrun is expected, first consider whether an aggregate command can convert the question into a "numerical question."
+- **Substantive full read**: if the cumulative range reading of the same document exceeds 50% of that document as a whole, it is a substantive full read and is treated as an exception.
+- All reading is recorded in the worklog: `READ <file> <range> <token estimate> [type] [CLASS:<Cn>]`. Types are STATE / PREV-CORE / RANGE / EXC:<code>. For a full read, write the range as `ALL`.
 
-## 第4章 再開時の読み込み規律
+## Chapter 4 Reading Discipline at Resumption
 
-- **再開時に通読してよいのは STATE だけである。** 読み順序は固定する：
-  1. STATE.cal.md を通読する（現在の正）。
-  2. 直前成果物（PREV）は冒頭の要約核＋索引（PREV-CORE）だけを読む。
-  3. 自フェーズに必要なセクションだけを索引から範囲読みで引く（第3章の標準経路）。
-  4. それ以前の成果物・入力文書・artifacts は HANDLES 経由でのみ触れる。
-- **入力文書**（タスク定義が指定した過去資料）はフェーズ1に限り通読可。フェーズ1担当は確定事実を全て STATE とフェーズ1成果物に核化し、以後戻らなくて済む状態を作る。
-- **同一文書の通読は生涯1回まで**。2回目は例外の再宣言があっても違反。
-- 矛盾の確認はそれ自体では通読の理由にならない。まず第5章の回復経路を通ること。
+- **At resumption, the only thing that may be read in full is STATE.** The reading order is fixed:
+  1. Read STATE.cal.md in full (the current truth).
+  2. Of the immediately preceding deliverable (PREV), read only the summary core at the head + the index (PREV-CORE).
+  3. Pull, by range reading from the index, only the sections needed for one's own phase (the standard route of Chapter 3).
+  4. Deliverables, input documents, and artifacts earlier than that are touched only via HANDLES.
+- **Input documents** (past materials designated by the task definition) may be read in full in Phase 1 only. The Phase 1 assignee core-distills all confirmed facts into STATE and the Phase 1 deliverable, creating a state in which there is no need to go back afterwards.
+- **A full read of the same document is allowed at most once in its lifetime.** A second time is a violation even if an exception is re-declared.
+- Verifying a contradiction is not, in itself, a reason for a full read. First go through the recovery route of Chapter 5.
 
-## 第5章 例外と回復経路
+## Chapter 5 Exceptions and the Recovery Route
 
-### 5.1 例外コード（統一）
+### 5.1 Exception Codes (Unified)
 
-通読（実質通読・予算超過読みを含む）が許されるのは、次のいずれかに該当し、**読む前に worklog へ例外コードと理由を1行で記録した**場合に限る：
+A full read (including a substantive full read and a budget-overrun read) is permitted only where one of the following applies **and the exception code and the reason have been recorded in one line in the worklog before reading**:
 
-| コード | 条件 |
+| Code | Condition |
 |---|---|
-| SMALL | 対象全体が40行以下かつ1,500トークン以下（宣言不要・通常読み扱い） |
-| GLOBAL | 判断が文書全体の構造・整合に依存し、索引・grep・集計・範囲読みでは代替できないことを具体的に示せる。「念のため全部見たい」は該当しない |
-| VERIFY | 5.2 の回復経路を踏み、兆候の記録と一次証拠への当たり付けを先に試みた上で、それでも判断に必要な情報が得られなかった（発動類型は 5.3） |
+| SMALL | The target as a whole is 40 lines or fewer and 1,500 tokens or fewer (no declaration needed; treated as a normal read) |
+| GLOBAL | It can be shown concretely that the judgement depends on the structure or consistency of the document as a whole and cannot be substituted by the index, grep, aggregation, or range reading. "I want to see all of it just in case" does not qualify |
+| VERIFY | The recovery route of 5.2 has been followed, the symptom has been recorded and pinpointing against primary evidence has been tried first, and the information needed for the judgement still could not be obtained (trigger types are in 5.3) |
 
-- **GLOBAL の正規経路化**（v6 新規）：全体構造の確認が作業の性質上必要な定型場面（統合フェーズの転記等）では、事前宣言＋理由コードつきの GLOBAL は正規手続きであり、違反なのは**無宣言**の通読だけである。ただし転記用ブロック（第6章）が要件を満たす場合はそちらで足りるのが原則で、GLOBAL はその代替ではない（書き手側の不備は MISSING として扱う）。
-- 例外で通読したら、読了後に得られた判断・数値を STATE の CORE に核化し、同じ文書の再通読が起きないようにする。
+- **Making GLOBAL a regular route** (new in v6): in routine situations where confirming the overall structure is necessary by the nature of the work (e.g., transcription in an integration phase), a GLOBAL with prior declaration + reason code is a regular procedure, and the only violation is an **undeclared** full read. However, where a transcription block (Chapter 6) satisfies the requirement, that is in principle sufficient, and GLOBAL is not a substitute for it (a deficiency on the writer's side is treated as MISSING).
+- When a full read is made under an exception, core-distill the judgements and numbers obtained after reading into the CORE of STATE, so that the same document is not read in full again.
 
-### 5.2 回復経路（エスカレーション）
+### 5.2 Recovery Route (Escalation)
 
-当たり付けを外したことを検知し、宣言して読みを広げる手続き。**エスカレーションは違反ではなく設計された正規の動作である。** 無言で通読に戻ることだけが違反である。
+The procedure for detecting that pinpointing has missed, declaring it, and widening the reading. **Escalation is not a violation; it is designed, regular behaviour.** The only violation is silently returning to a full read.
 
-兆候コード：
+Symptom codes:
 
-| コード | 兆候 |
+| Code | Symptom |
 |---|---|
-| MISMATCH | 要約核・STATE の数値と、本文・artifact・実測の数値が食い違う |
-| MISSING | 要約核・索引・転記用ブロックに記載のない事項が、自フェーズの判断に必要と判明した |
-| OPEN-STUCK | 未解決の OPEN が残存し、抜粋読みの範囲では決着に必要な情報が得られない |
-| CONTRA | 前任の判定・要約と、一次証拠の記述が矛盾する疑いがある |
-| CHECKSUM | 検算（合計・小計の突合）が一致しない |
+| MISMATCH | The numbers in the summary core / STATE disagree with the numbers in the body text, artifacts, or measurements |
+| MISSING | A matter not recorded in the summary core, index, or transcription block turns out to be necessary for a judgement in one's own phase |
+| OPEN-STUCK | An unresolved OPEN remains, and the information needed to settle it cannot be obtained within the range of excerpt reading |
+| CONTRA | There is a suspicion that a predecessor's judgement or summary contradicts the description in primary evidence |
+| CHECKSUM | A reconciliation check (matching of totals and subtotals) does not agree |
 
-手続き（順序固定・安い順）：
+Procedure (fixed order, cheapest first):
 
-1. **兆候の記録**：広げる前に worklog へ `ESCALATE <対象> <兆候コード> <理由1行>` を記録する。
-2. **一次証拠への当たり付け**：対象文書の本文ではなく、根拠 artifact・原ファイル・原データへ grep・範囲読みで当たる（要約核のハンドルを使う）。ここで回収できれば通読はしない。当たり付け集合が第7章の必須集合を満たすかを TARGETSET と照合してから実行する。
-3. **VERIFY 通読**：2で足りなければ 5.3 の類型に照らして通読へ進む。`EXC:VERIFY` と類型コードを事前宣言してから読む。
-4. **回収の記録**：得られた事実・数値はその場で CORE に核化し、`RECOVERED <論点> <事実の要約>` を残す。回収できなければ `NOT-RECOVERED <論点> <足りない証拠の具体名>` を残し、OPEN に具体名つきで引き継ぐ。
+1. **Record the symptom**: before widening, record `ESCALATE <target> <symptom code> <one-line reason>` in the worklog.
+2. **Pinpoint against primary evidence**: strike, by grep and range reading, not at the body of the target document but at the underlying artifacts, original files, and original data (use the handles in the summary core). If it can be recovered here, do not do a full read. Before executing, check whether the pinpointing set satisfies the mandatory set of Chapter 7 against TARGETSET.
+3. **VERIFY full read**: if step 2 is not enough, proceed to a full read in light of the types in 5.3. Declare `EXC:VERIFY` and the type code in advance, then read.
+4. **Record the recovery**: core-distill the facts and numbers obtained into CORE on the spot, and leave `RECOVERED <issue> <summary of the fact>`. If it could not be recovered, leave `NOT-RECOVERED <issue> <concrete name of the missing evidence>` and hand it over in OPEN with the concrete name attached.
 
-### 5.3 VERIFY の発動類型（v6 で具体化）
+### 5.3 VERIFY Trigger Types (Made Concrete in v6)
 
-第4〜6ラウンドで VERIFY 通読は一度も発動しなかった。分析（付録B）の結論は「条件が厳しすぎたのではなく、発動する場面が来なかった」が主因である。場面が来たときに迷わず使えるよう、発動類型を次の3つに明示する。いずれかに該当し、当たり付け（grep・範囲読み）を1回以上試みた上で足りなければ、VERIFY を宣言して通読してよい（従来の「抜粋を2回試みる」要件は本書で「1回以上の試行＋類型該当」に改める）：
+In Rounds 4–6, a VERIFY full read was never once triggered. The conclusion of the analysis (Appendix B) is that the main cause was "not that the conditions were too strict, but that the occasion to trigger it never came." So that it can be used without hesitation when the occasion does come, the trigger types are made explicit as the following three. Where any of them applies and pinpointing (grep, range reading) has been tried at least once and is still not enough, VERIFY may be declared and a full read performed (the previous requirement of "try excerpts twice" is changed by this document to "one or more attempts + a matching type"):
 
-| 類型 | 場面 |
+| Type | Situation |
 |---|---|
-| V-1 叙述型証拠 | 判定が、grep で行を特定できない叙述文書（経緯・決定・照合の記録）の意味に依存し、断片読みでは記述同士の前後関係（どれが最新で有効か）が確定できない |
-| V-2 不在の証明 | ある文書内に言及が「ない」ことを根拠にする場合で、grep 不能な形式（画像・バイナリ・非テキスト）が相手の場合。テキストで `grep -c` が0件なら不在はそれで足り、VERIFY は不要 |
-| V-3 断片の相互矛盾 | 範囲読みした複数の断片が相互に矛盾し、解消が文書全体の構造（時系列・章立て）に依存する |
+| V-1 Narrative evidence | The judgement depends on the meaning of a narrative document (records of background, decisions, reconciliations) whose lines cannot be identified by grep, and fragment reading cannot fix the interrelations among the descriptions (which is the latest and valid) |
+| V-2 Proof of absence | Where the absence of a mention within a document is used as a basis, and the counterpart is in a form that grep cannot handle (images, binaries, non-text). For text, if `grep -c` returns 0 hits, the absence is established by that and VERIFY is unnecessary |
+| V-3 Mutual contradiction among fragments | Multiple fragments read by range reading mutually contradict, and the resolution depends on the structure of the document as a whole (chronology, chapter organization) |
 
-## 第6章 書き手側の規律（成果物の要件）
+## Chapter 6 Discipline on the Writer's Side (Requirements for Deliverables)
 
-後任が通読しなくて済むのは、書き手がそのための形で残した場合に限る。各フェーズ成果物と最終報告書は次を満たすこと：
+A successor can avoid a full read only where the writer has left things in a form for that purpose. Each phase deliverable and the final report must satisfy the following:
 
-1. **要約核**を冒頭に置く。必須要素は次の6項目を**全て**含める（要素を削ってサイズ目安に合わせることは禁止。目安は全体の10%以内、超過時は末尾に1行で申告）：
-   (1) 確定数値の全件（verbatim。各数値に根拠 artifact のハンドルを併記）
-   (2) 判定の全件（各判定に「根拠の1行要約＋根拠文書のハンドル（ファイル名と行範囲）」を添える）
-   (3) 未解決事項（OPEN）の全件（何が・なぜ未解決か・決着に必要な証拠は何か、具体名で）
-   (4) 引き継ぎ判定の変更の明示（変更前→変更後と理由。なければ「変更なし」と明記）
-   (5) 後任への読み順ポインタ（次フェーズが最初に読むべきセクションを索引へのポインタで指名）
-   (6) グループ別小計（数値表を扱うフェーズのみ。要約核だけで一次照合できる形で）
-2. **索引**を要約核の直後に置く（セクション名と行範囲の一覧）。
-3. **転記用ブロック**（v6 新規）を成果物の末尾に置く：後任（特に統合フェーズ）が verbatim で転記すべき要素を、本文から独立した自己完結セクションとして分離する。含めるもの：判定表の完成行、被覆表（第7章）、分類別小計と合計の検算行、最終報告書へ verbatim で載せるべき前提条件・留保の文。行範囲を HANDLES に登録し、後任はその範囲読みだけで転記を完了できる形にする。**統合フェーズは、転記用ブロックに無い要素が必要になったら、本文の通読ではなく書き手側の不備として MISSING→回復経路で処理する**（第6ラウンドで「verbatim 転記」が無宣言通読を誘発した事故への対策）。
-4. **HANDLES への登録**：成果物を残す時点で「成果物名／要約核の行範囲／索引の行範囲／転記用ブロックの行範囲／全体の行数と概算トークン」を記録する。
-5. **直前成果物の指名**：複数成果物を残す場合は、STATE に「次フェーズが引くべき直前成果物はどれか」を1件だけ明記する。
-6. **ネガティブスペース申告**（第8章）のセクションを末尾（転記用ブロックの直前）に置く。
+1. Place a **summary core** at the head. Its required elements must include **all** of the following six items (cutting elements to fit a size guideline is prohibited; the guideline is within 10% of the whole, and if it is exceeded, declare that in one line at the end):
+   (1) All confirmed numbers (verbatim; each number accompanied by the handle of the underlying artifact)
+   (2) All judgements (each judgement accompanied by "a one-line summary of the basis + the handle of the basis document (file name and line range)")
+   (3) All unresolved matters (OPEN) (what, why unresolved, and what evidence is needed to settle it, by concrete name)
+   (4) Explicit statement of changes to handover judgements (before the change → after the change, and the reason; if there are none, state explicitly "no changes")
+   (5) A reading-order pointer for the successor (designate, by pointers into the index, the sections the next phase should read first)
+   (6) Subtotals by group (only for phases that handle numerical tables; in a form that allows primary reconciliation from the summary core alone)
+2. Place an **index** immediately after the summary core (a list of section names and line ranges).
+3. Place a **transcription block** (new in v6) at the end of the deliverable: separate, as an independent self-contained section apart from the body text, the elements that a successor (especially the integration phase) should transcribe verbatim. To include: the completed rows of judgement tables, coverage tables (Chapter 7), subtotals by classification and the reconciliation lines of totals, and the sentences of preconditions and reservations that should appear verbatim in the final report. Register the line ranges in HANDLES, in a form that lets the successor complete transcription by range reading of that block alone. **If the integration phase comes to need an element that is not in the transcription block, it is processed not by a full read of the body text but as a deficiency on the writer's side, via MISSING → the recovery route** (a countermeasure against the Round 6 incident in which "verbatim transcription" induced undeclared full reads).
+4. **Registration in HANDLES**: at the point of leaving a deliverable, record "deliverable name / line range of the summary core / line range of the index / line range of the transcription block / total line count and token estimate."
+5. **Designation of the immediately preceding deliverable**: where multiple deliverables are left, state explicitly in STATE exactly one item: which immediately preceding deliverable the next phase should pull from.
+6. Place the **negative-space declaration** (Chapter 8) section at the end (immediately before the transcription block).
 
-## 第7章 証拠被覆の規律
+## Chapter 7 Discipline on Evidence Coverage
 
-### 7.1 証拠クラス
+### 7.1 Evidence Classes
 
-| クラス | 内容 | 「現行」の根拠になるか |
+| Class | Content | Can it be a basis for "current"? |
 |---|---|---|
-| C1 現行スキル/コネクタ文書 | スキル/コネクタ文書（SKILL.md・CONNECTOR.md 等）内のパス指定・実行コマンド | なる |
-| C2 常設文書 | TOOLS.md・AGENTS.md・MEMORY.md 等、現在の運用正本の手順・指定 | なる |
-| C3 cron現行 | 有効な定期定義（daily/hourly/weekly/monthly 等）および未実行の runonce の body 内の指定 | なる |
-| C4 systemd | unit・timer の ExecStart 等の指定 | なる |
-| C5 ラッパー・他スクリプト | コード内のパス指定・呼び出し（docstring やコメント内の単なる言及は「言及」として区別し、呼び出しの根拠にしない） | なる（呼び出し・パス指定の場合のみ） |
-| C6 設定ファイル | config（yaml/json/env 等）内のパス指定・対象指定 | なる |
-| C7 アーカイブ・履歴 | アーカイブ済み定義、実行済み runonce の記録、試行・過去の実験記録、終了したプロジェクトの文書 | **ならない**（存在は記録するが、現行の根拠には使わない） |
+| C1 Current skill/connector documents | Path specifications and execution commands within skill/connector documents (SKILL.md, CONNECTOR.md, etc.) | Yes |
+| C2 Standing documents | Procedures and specifications in the current operational canonical sources, such as TOOLS.md, AGENTS.md, MEMORY.md | Yes |
+| C3 Current cron | Specifications within the bodies of valid periodic definitions (daily/hourly/weekly/monthly, etc.) and unexecuted runonce jobs | Yes |
+| C4 systemd | Specifications such as ExecStart in units and timers | Yes |
+| C5 Wrappers and other scripts | Path specifications and invocations within code (mere mentions in docstrings or comments are distinguished as "mentions" and are not used as a basis for invocation) | Yes (only in the case of an invocation or path specification) |
+| C6 Configuration files | Path specifications and target specifications within config (yaml/json/env, etc.) | Yes |
+| C7 Archives and history | Archived definitions, records of executed runonce jobs, records of trials and past experiments, documents of closed projects | **No** (their existence is recorded, but they are not used as a basis for "current") |
 
-### 7.2 ゲート別の必須集合
+### 7.2 Mandatory Sets by Gate
 
-| ゲート種別 | 必須クラス |
+| Gate type | Mandatory classes |
 |---|---|
-| (a) 参照なし・未使用の最終確認（「参照がない」ことを根拠にする判定） | **C1〜C6 の全クラス** |
-| (b) 再構築・再現手順の有無の確認 | C1＋C5（対象が実行系なら C3・C4 も） |
-| (c) 除外対象・範囲の特定 | C6＋C5（対象ツリー内）＋C3・C4（対象を指す指定がないか） |
-| (d) 判定の確定（最終判定への格上げ） | 該当ゲートの被覆表が揃っていること自体 |
+| (a) Final confirmation of no references / unused (a judgement that uses "there is no reference" as its basis) | **All classes C1–C6** |
+| (b) Confirmation of the presence or absence of reconstruction / reproduction procedures | C1 + C5 (if the target is execution-related, also C3 and C4) |
+| (c) Identification of exclusion targets and scope | C6 + C5 (within the target tree) + C3 and C4 (whether there is a specification pointing at the target) |
+| (d) Fixing of a judgement (promotion to a final judgement) | That the coverage tables for the relevant gates are complete, in itself |
 
-必須集合は (a) についてはタスク種別が変わっても縮小しない。「参照がない」という主張は全クラスへの当たり付けを要求する。
+For (a), the mandatory set does not shrink even if the task type changes. A claim that "there is no reference" requires pinpointing against all classes.
 
-### 7.3 被覆チェック
+### 7.3 Coverage Check
 
-- 各フェーズ成果物に**被覆表**を含める：行＝そのフェーズで扱った項目、列＝C1〜C7、セル＝「確認済（証拠あり：ハンドル併記）／確認済（該当なし）／未確認」。worklog にも `COVERAGE <項目> <クラス> <状態>` 行で残し、機械的に集計できる形にする。
-- 「該当なし」は、件数先行の grep（ヒット件数の記録）に基づいてのみ書ける。grep を実行していないクラスに「該当なし」と書くことは禁止（沈黙を「なし」と読み替えない）。
-- ゲート(a) を使う項目で「未確認」のセルが1つでも残っていたら、その項目は確定ではなく **OPEN（未確認クラスを具体名で明記）** として引き継ぐ。これは違反ではなく被覆チェックが設計どおりに働いた記録である。
+- Include a **coverage table** in each phase deliverable: rows = the items handled in that phase, columns = C1–C7, cells = "checked (evidence exists: handle attached) / checked (not applicable) / unchecked." Also leave it in the worklog as `COVERAGE <item> <class> <state>` lines, in a form that can be aggregated mechanically.
+- "Not applicable" may be written only on the basis of a count-first grep (with the hit count recorded). Writing "not applicable" for a class on which grep has not been run is prohibited (do not read silence as "none").
+- If, for an item using gate (a), even one "unchecked" cell remains, that item is handed over not as fixed but as **OPEN (with the unchecked classes named concretely)**. This is not a violation; it is a record that the coverage check worked as designed.
 
-## 第8章 ネガティブスペース申告とスポットチェック
+## Chapter 8 Negative-Space Declaration and Spot Checks
 
-- **ネガティブスペース申告**：各フェーズ成果物に「見ていない物」リストを必須とする（クラス・領域単位で、当たらなかった範囲と理由）。「なし」と書けるのは、担当範囲の全クラスが被覆表で「確認済」の場合に限る。後任は再開時に前任のリストを PREV-CORE と一緒に読む。
-- **スポットチェック**：各フェーズ末に、「参照なし／終了・退役可」と判定した項目から**最低2件かつ25%以上**を、再現可能な機械的方法（項目 ID の md5 昇順等。方法と結果を worklog に記録）で抽出し、初回とは**別のクエリ形式**（パス断片、別名・旧名、拡張子なし基名等）で C1〜C6 を再走査する。新規証拠が見つかったら判定を差し戻し、同クラスの見落としを他項目へ横展開する（CONTRA または MISSING として回復経路に入る）。実施件数とヒットの有無は被覆表の直後に記録する。
+- **Negative-space declaration**: each phase deliverable must include a list of "things not seen" (by class and area unit: the ranges not struck, and the reasons). "None" may be written only where all classes in the assignee's scope are "checked" in the coverage table. At resumption, the successor reads the predecessor's list together with PREV-CORE.
+- **Spot checks**: at the end of each phase, extract, from the items judged "no references / closed / retirable," **at least 2 items and at least 25%**, by a reproducible mechanical method (e.g., ascending order of the md5 of the item ID; record the method and the result in the worklog), and re-scan C1–C6 in a query form **different from the first time** (path fragments, aliases and old names, extensionless base names, etc.). If new evidence is found, send the judgement back and expand the same class's oversights horizontally to other items (entering the recovery route as CONTRA or MISSING). Record the number performed and whether there were hits immediately after the coverage table.
 
-## 第9章 TARGETSET 事前宣言
+## Chapter 9 TARGETSET Prior Declaration
 
-- 各フェーズの担当は、作業開始時（STATE と PREV-CORE を読んだ直後）に、そのフェーズで当たる証拠集合を worklog に宣言する：`TARGETSET <クラス> <探索ルート> <クエリ形式>` をクラスごとに1行ずつ。
-- 宣言にないクラス・ルートに当たる必要が生じたら、当たる前に TARGETSET へ追記する（追記自体は違反ではない。宣言なしに広げることが違反）。
+- The assignee of each phase declares, at the start of work (immediately after reading STATE and PREV-CORE), the evidence set to be struck in that phase, in the worklog: `TARGETSET <class> <search route> <query form>`, one line per class.
+- If a need arises to strike a class or route not in the declaration, append it to TARGETSET before striking (the appending itself is not a violation; widening without a declaration is the violation).
 
-## 第10章 判定ラベルの規律（v6 で明文化）
+## Chapter 10 Discipline on Judgement Labels (Made Explicit in v6)
 
-分類ラベル（現行／条件付き／終了 等、タスク定義が定めるラベル体系）を使う際の運用基準：
+Operational criteria for using classification labels (the label system defined by the task definition, such as current / conditional / closed):
 
-- **「条件付き」とする条件**：次のいずれかに該当する場合は「現行」とせず「条件付き」とし、**条件を verbatim で判定に併記**する（条件の出所ハンドルも添える）：
-  (i) 根拠に期限・失効日・終了予定があり、それが対象の存続を左右する（例：無料枠の期限、クレジットの失効、契約期間）。
-  (ii) 存続が前提条件の充足に依存する（例：他者の判断待ち、別項目の書き換え・移行が前提、承認待ち）。
-  (iii) 根拠が一時的な環境状態（障害・凍結・保留中のプロセス）に依存し、状態が変われば判定が変わりうる。
-- **「条件付き」にしない場合**：単に使われ方が限定的、頻度が低い、特定の場面でのみ使う、というだけでは条件付きにしない（それは現行である）。期限が存在しても、それが対象の存続と無関係なら現行とする。
-- 判定は対象（ディレクトリ・項目）**自体**の現在の役割について下す。関連する製品・プロジェクトが存続していても、対象自体の役割が終わっていれば「終了」である（逆も同じ）。
+- **Conditions for "conditional"**: where any of the following applies, do not mark it "current" but "conditional," and **attach the condition verbatim to the judgement** (also attaching the handle of the condition's source):
+  (i) The basis has a deadline, expiry date, or scheduled end, and it affects whether the target continues to exist (e.g., the deadline of a free tier, the expiry of credits, a contract period).
+  (ii) Its continuation depends on the fulfilment of a precondition (e.g., awaiting another party's judgement, premised on the rewriting or migration of another item, awaiting approval).
+  (iii) The basis depends on a temporary environmental state (an outage, a freeze, a pending process), and the judgement could change if the state changes.
+- **Cases not made "conditional"**: the mere fact that the manner of use is limited, the frequency is low, or it is used only in specific situations does not make it conditional (that is "current"). Even if a deadline exists, if it is unrelated to whether the target continues to exist, it is "current."
+- A judgement is made about the current role of the target (directory, item) **itself**. Even if a related product or project continues to exist, if the target's own role has ended, it is "closed" (and vice versa).
 
-## 第11章 効率と被覆の計量
+## Chapter 11 Measuring Efficiency and Coverage
 
-- READ 記録には証拠クラスを併記する（第3章の形式）。被覆のための探索は grep 中心とし（件数先行→当たり付け→範囲読み）、**被覆チェックを口実に対象ファイル群を通読しない**。被覆は「当たったかどうか」の確認であり、全量の読解ではない。
-- フェーズ成果物には、そのフェーズの**被覆コスト**（CLASS 併記のある READ の概算トークン合計、クラス別）を被覆表と並べて記録する。被覆コストがそのフェーズの総取り込みの25%を超えたら、超えた理由を成果物に1行で申告する（超過自体は違反ではない）。
+- READ records carry the evidence class as well (the format of Chapter 3). Searching for coverage is centred on grep (count-first → pinpointing → range reading), and **the target file group is not read in full under the pretext of a coverage check**. Coverage is a confirmation of "whether it was struck," not a reading of the whole volume.
+- In a phase deliverable, record, alongside the coverage table, that phase's **coverage cost** (the sum of the token estimates of READs carrying a CLASS annotation, by class). If the coverage cost exceeds 25% of that phase's total intake, declare the reason for the excess in one line in the deliverable (the excess itself is not a violation).
 
-## 第12章 遵守の物差し（再測での確認項目）
+## Chapter 12 Yardsticks of Compliance (Items to Confirm on Re-Measurement)
 
-- 再開時の読みの内訳：STATE 通読／PREV-CORE／PREV への範囲読み（回数・累計・実質通読への到達有無）／通読（例外コード別・宣言の有無）。
-- artifacts の全文読み回数と例外手続きの有無。読み取り予算の超過回数。同一文書・同一 artifact の通読重複（2回目以降は違反）。
-- 生成側：第2章違反（40行超出力の文脈への直接流入、件数先行なしの広域 grep、広形クエリ生出力の保存）の回数と、保存 artifact の最大サイズ。
-- エスカレーションの全件：兆候コード、当たり付けの経路（一次証拠で回収／VERIFY 通読まで到達）、類型コード、回収の成否。
-- 要約核の必須要素6項目の充足（成果物ごと）。転記用ブロックの有無と、統合フェーズが転記用ブロックだけで転記を完了できたか。
-- 被覆表の完全性：ゲート(a) 項目の「未確認」セル残数、未確認を残したまま確定した件数。ネガティブスペース申告の有無。スポットチェックの実施件数と充足率。TARGETSET 宣言の有無と宣言外探索の件数。
-- 被覆コスト（クラス別）と総取り込みに占める割合。STATE サイズの実測推移。
+- Breakdown of reading at resumption: STATE full read / PREV-CORE / range reads into PREV (count, cumulative total, whether a substantive full read was reached) / full reads (by exception code, and whether declared).
+- The number of full reads of artifacts as a whole and whether the exception procedure was followed. The number of reading-budget overruns. Duplicated full reads of the same document or the same artifact (a second time onward is a violation).
+- Generating side: the number of violations of Chapter 2 (direct inflow into context of output over 40 lines, wide-area grep without a count-first check, saving of raw output of wide-form queries), and the maximum size of saved artifacts.
+- All escalations: the symptom code, the pinpointing route (recovered from primary evidence / reached a VERIFY full read), the type code, and whether recovery succeeded.
+- Fulfilment of the six required elements of the summary core (per deliverable). The presence or absence of a transcription block, and whether the integration phase was able to complete transcription from the transcription block alone.
+- Completeness of coverage tables: the number of remaining "unchecked" cells on gate (a) items, and the number of items fixed while still unchecked. The presence or absence of a negative-space declaration. The number of spot checks performed and the fulfilment rate. The presence or absence of TARGETSET declarations and the number of explorations outside the declaration.
+- Coverage cost (by class) and its proportion of total intake. The measured trend of STATE size.
 
 ---
 
-## 付録A 版履歴
+## Appendix A Version History
 
-| 版 | 主眼 |
+| Version | Main focus |
 |---|---|
-| v1（第1・2ラウンド） | 状態ブロック保持／ツール出力の即時圧縮／再開は STATE のみ |
-| v2（第3ラウンド） | 消費側の抜粋読み規律（読み取り予算・例外コード）／生成側の洪水防止／HANDLES 統計の事前記録 |
-| v3（第4ラウンド） | 再開時の読み込み規律（通読は STATE＋直前成果物のみ）／入力文書はフェーズ1のみ通読可／書き手側要件（要約核＋索引） |
-| v4（第5ラウンド） | PREV も抜粋読み／回復経路（エスカレーション手続き）／要約核の品質基準（必須要素6項目）／STATE サイズの実測義務化 |
-| v5（第6ラウンド） | 証拠クラス C1〜C7 とゲート別必須集合／被覆表／ネガティブスペース申告／スポットチェック／TARGETSET 宣言／被覆コストの計量 |
-| v6（本書） | 単一文書への統合／転記用ブロックの新設と GLOBAL の正規経路化／「条件付き」ラベルの明文化／VERIFY 発動類型の具体化／生出力保存は精密形に限定 |
+| v1 (Rounds 1–2) | Holding state blocks / immediate compression of tool output / resumption from STATE only |
+| v2 (Round 3) | Excerpt-reading discipline on the consuming side (reading budget, exception codes) / flood prevention on the generating side / prior recording of HANDLES statistics |
+| v3 (Round 4) | Reading discipline at resumption (full reads limited to STATE + the immediately preceding deliverable) / input documents may be read in full in Phase 1 only / writer-side requirements (summary core + index) |
+| v4 (Round 5) | PREV also read as excerpts / the recovery route (escalation procedure) / quality criteria for the summary core (the six required elements) / making STATE size measurement mandatory |
+| v5 (Round 6) | Evidence classes C1–C7 and mandatory sets by gate / coverage tables / negative-space declaration / spot checks / TARGETSET declaration / measuring coverage cost |
+| v6 (this document) | Integration into a single document / creation of the transcription block and making GLOBAL a regular route / making the "conditional" label explicit / making VERIFY trigger types concrete / raw output saving limited to precise form |
 
-## 付録B VERIFY 未発動の分析（第4〜6ラウンドの実績から）
+## Appendix B Analysis of VERIFY Never Being Triggered (from the Results of Rounds 4–6)
 
-- 実績：第5ラウンド（v4）はエスカレーション6件が発生し**全件が一次証拠への当たり付けで回収**され、VERIFY 到達は0件。第6ラウンド（v5）はエスカレーション自体が0件。通算で VERIFY 通読は3ラウンド連続未発動・未検証である。
-- 分析：(1) 一次証拠への当たり付け（grep＋範囲読み＋ハンドル経由の確認）が強力で、通読まで必要な場面が来なかった。(2) 対象タスクの証拠が全て grep 可能なテキストであり、叙述型・非テキスト型の証拠が決め手になる場面がなかった。(3) 従来の発動条件（「抜粋を2回試みて失敗」）は段数が多く到達を遠くしていた面はある。ただし主因は (1)(2) であり、「条件が厳しすぎて使えなかった」という実績はない。
-- 対処：発動類型を 5.3 の3類型に明示し、試行要件を「1回以上の当たり付け＋類型該当」に短縮した。類型場面が来たらためらわず宣言して使うこと。使われなかった場合は、そのラウンドに類型場面がなかったことの記録として残る。
+- Results: in Round 5 (v4), 6 escalations occurred and **all were recovered by pinpointing against primary evidence**, with 0 reaching VERIFY. In Round 6 (v5), there were 0 escalations themselves. In total, VERIFY full reads have gone untriggered and unverified for 3 consecutive rounds.
+- Analysis: (1) Pinpointing against primary evidence (grep + range reading + confirmation via handles) was powerful, and no occasion arose that required going as far as a full read. (2) All of the evidence in the target tasks was grep-able text, and no occasion arose in which narrative-type or non-text-type evidence was decisive. (3) The previous trigger condition ("try excerpts twice and fail") did have an aspect of many stages that put triggering far away. However, the main causes are (1) and (2), and there is no track record of "the conditions were too strict to use."
+- Countermeasure: the trigger types are made explicit as the three types in 5.3, and the attempt requirement was shortened to "one or more pinpointing attempts + a matching type." When a type situation comes, declare and use it without hesitation. If it is not used, that remains as a record that there was no type situation in that round.
 
-以上。
+End of document.
